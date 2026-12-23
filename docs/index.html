@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebGoat in this tab: a practice web application on the lab network</title>
+<meta name="description" content="OWASP WebGoat, the web application that was made insecure on purpose to teach web security, running inside this browser tab. Reach it with the lab browser or from a Kali or Parrot tab in the same browser. No account, no install.">
+<meta name="color-scheme" content="light">
+<!-- This page is published on its own site because the machine image is large.
+     The style sheets and the links below belong to the main site, /cyber-labs/. -->
+<link rel="icon" href="/cyber-labs/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/cyber-labs/styles.css">
+<link rel="stylesheet" href="xterm/xterm.css">
+<link rel="stylesheet" href="/cyber-labs/kali-browser/vm.css">
+<style>
+  .vm-warn { border-left: 4px solid #b45309; background: #fff7ed; padding: 10px 14px; margin: 14px 0; }
+  #built { overflow-wrap: anywhere; }
+</style>
+</head>
+<body class="vm-page">
+
+<header class="top">
+  <div class="wrap top-row">
+    <p class="brand"><a class="brand-link" href="/cyber-labs/"><span class="brand-mark" aria-hidden="true"></span><span>Cyber Labs</span></a></p>
+    <nav aria-label="Shortcuts">
+      <a href="/cyber-labs/#machines">All lab machines</a>
+      <a href="/ctf-terminal/web/">Lab browser</a>
+      <a href="#about">About this machine</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap vm-main">
+  <div class="vm-head">
+    <h1>WebGoat in this tab</h1>
+    <p class="vm-lede">OWASP WebGoat is a web application that was made insecure on purpose. Its lessons explain a weakness and then let you try it. It runs inside this page. Open it with the <a href="/ctf-terminal/web/">lab browser</a>, or reach it from a <a href="/cyber-labs/kali-browser/">Kali</a> or <a href="/parrot-in-browser/">Parrot</a> tab in this browser.</p>
+  </div>
+
+  <p class="vm-warn">This application is full of weaknesses on purpose. Here it lives inside this tab only: nothing of it is on the internet, and it can reach nothing on the internet. Practice on it, and never try the same things on a site that is not yours to test.</p>
+
+  <p class="vm-status" id="status" role="status" aria-live="polite"><span class="vm-dot" id="status-dot"></span><span id="status-text">Getting the machine ready.</span></p>
+  <div class="vm-progress" id="progress" hidden><div id="progress-bar"></div></div>
+
+  <div class="vm-screen" id="screen">
+    <div id="terminal" aria-label="Terminal of the WebGoat machine"></div>
+  </div>
+
+  <div class="vm-controls" id="controls">
+    <button type="button" id="btn-web" disabled>Open WebGoat in the lab browser</button>
+    <button type="button" id="btn-full" disabled>Full screen</button>
+    <button type="button" id="btn-reset" class="quiet" disabled>Start over</button>
+  </div>
+  <p class="vm-net" id="net" aria-live="polite"></p>
+
+  <section class="vm-about" id="about">
+    <h2>About this machine</h2>
+    <dl class="vm-facts">
+      <div><dt>What runs</dt><dd><a href="https://owasp.org/www-project-webgoat/" target="_blank" rel="noopener">OWASP WebGoat</a> 2023.8 with WebWolf, on Java 17, on a small 32-bit Debian. No file of WebGoat is changed. The emulator is <a href="https://github.com/copy/v86" target="_blank" rel="noopener">v86</a>, and it runs the machine inside this page.</dd></div>
+      <div><dt>WebGoat</dt><dd id="fact-web">It listens on port 8080 of this machine, and WebWolf on port 9090. The address bar of your browser cannot reach the lab network. The <a id="web-link" href="/ctf-terminal/web/" target="_blank" rel="noopener">lab browser</a> can: it opens in a new tab and shows the sign-in page of WebGoat. Register a user there first, with any name and password you make up. It exists only in this tab.</dd></div>
+      <div><dt>Network</dt><dd>Between lab machines in tabs only. Every lab machine that is open in this browser gets a number, and machine N has the address <code>10.0.0.N</code>. The line under the terminal says which address this one has. There is no internet in it.</dd></div>
+      <div><dt>From a Kali tab</dt><dd id="fact-try">Open a Kali or Parrot tab and use the address of this machine there.</dd></div>
+      <div><dt>The terminal</dt><dd>A shell on the machine, signed in as the user <code>lab</code>, who may use <code>sudo</code>. The log of WebGoat is <code>/var/log/webgoat.log</code>. Type <code>lab-info</code> for a summary. Scroll back with the mouse wheel. Select text and press Ctrl+C to copy it, and Ctrl+V to paste.</dd></div>
+      <div><dt>What does not work</dt><dd>Lessons that need the internet, because this machine has none. Links from WebGoat to WebWolf name the address <code>0.0.0.0</code>: put the address of this machine in its place, with port 9090. The lab browser has no https and no WebSockets.</dd></div>
+      <div><dt>Rest</dt><dd>When nobody types and no other machine calls it for 45 seconds, the page lets the machine rest, so that it does not use your processor for nothing. It wakes at once when you type or when another machine calls it. While it rests, its own clock-driven jobs run late.</dd></div>
+      <div><dt>Fresh every time</dt><dd>The machine starts from the same saved moment each time the page loads. The users you register, the lessons you solve and every other change are gone when the tab closes. Start over puts WebGoat back at once.</dd></div>
+      <div><dt>Speed</dt><dd>Much slower than a real computer. A page needs several seconds, and the first time a page of a new kind is asked for it needs longer, because Java first has to load its code. If you restart WebGoat from the terminal, it needs many minutes to start.</dd></div>
+      <div><dt>Why not the newest WebGoat</dt><dd>The emulator is a 32-bit PC. The newest Java for 32-bit PCs in Debian is 17, and the last WebGoat that runs on Java 17 is 2023.8.</dd></div>
+      <div><dt>Browsers</dt><dd>A current Chrome, Edge, Firefox or Safari on a computer. The machine needs about 1.2 GB of memory in the tab.</dd></div>
+    </dl>
+    <p class="vm-small" id="built"></p>
+  </section>
+</main>
+
+<script src="v86/libv86.js"></script>
+<script src="xterm/xterm.js"></script>
+<script src="xterm/addon-fit.js"></script>
+<script src="nap.js"></script>
+<script src="vm.js"></script>
+</body>
+</html>

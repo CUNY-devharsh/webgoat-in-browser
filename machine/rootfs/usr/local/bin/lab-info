@@ -1,0 +1,10 @@
+#!/bin/sh
+# Says what this machine is.
+. /etc/os-release
+addr=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -n 1)
+echo "System:      $PRETTY_NAME, 32-bit, Linux $(uname -r)"
+echo "Application: OWASP WebGoat $(cat /opt/webgoat/VERSION 2>/dev/null) on Java $(java -version 2>&1 | sed -n '1s/.*"\(.*\)".*/\1/p')"
+echo "Service:     webgoat.service is $(systemctl is-active webgoat.service 2>/dev/null). Log: /var/log/webgoat.log"
+if [ -n "$addr" ]; then echo "Address:     http://$addr:8080/WebGoat (open it with the lab browser, or from a Kali or Parrot tab). WebWolf: http://$addr:9090/WebWolf"
+else echo "Address:     none yet. The page gives this machine its address when it joins the lab network."; fi
+echo "User:        lab (sudo without a password). Start WebGoat again with: sudo systemctl restart webgoat (it needs several minutes)"

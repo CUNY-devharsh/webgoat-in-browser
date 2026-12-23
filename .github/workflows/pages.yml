@@ -1,0 +1,67 @@
+# Builds the machine and publishes the site with GitHub Pages.
+#
+# One time, before the first run: Settings, Pages, Source: GitHub Actions.
+#
+# The run builds a small 32-bit Debian with Java 17 and OWASP WebGoat
+# (machine/Dockerfile), packs its files for the emulator, starts the machine
+# once to save the moment the page starts from, tests the site in Chrome and
+# publishes it. WebGoat needs a long time for its one start inside the
+# emulator, so a run takes about an hour.
+name: Publish WebGoat in a tab
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "machine/**", "tools/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Tools of the build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd python3-zstandard
+          cd tools && npm ci
+      - name: Build the machine
+        run: LAB_WORK="$RUNNER_TEMP/work" bash machine/build.sh "$GITHUB_WORKSPACE/docs"
+      - name: Test the site
+        run: node tools/test/site.test.mjs "$GITHUB_WORKSPACE/docs"
+      - name: Check what will be published
+        run: |
+          test -s docs/image/info.json && test -s docs/image/state.bin.zst && test -s docs/v86/v86.wasm && test -s docs/xterm/xterm.js
+          cat docs/image/info.json
+          # a published GitHub Pages site may hold 1 GB; no file may be over 100 MB
+          bytes="$(find docs -type f -printf '%s\n' | awk '{s+=$1} END {print s}')"
+          echo "the site holds $bytes bytes in $(find docs -type f | wc -l) files"
+          test "$bytes" -lt 900000000
+          test -z "$(find docs -type f -size +95M)"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

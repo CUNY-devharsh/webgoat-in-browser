@@ -1,0 +1,21 @@
+[Unit]
+Description=OWASP WebGoat, the practice web application of this machine (port 8080), with WebWolf (port 9090)
+After=local-fs.target lab-setup.service
+
+[Service]
+User=webgoat
+WorkingDirectory=/var/lib/webgoat
+# 0.0.0.0: WebGoat and WebWolf answer on every address of the machine. Their default is this machine only.
+Environment=WEBGOAT_HOST=0.0.0.0 WEBWOLF_HOST=0.0.0.0
+# -XX:TieredStopAtLevel=1: Java compiles with its quick compiler only. The emulator translates the machine
+#   code it runs, and the code of the quick compiler stays as it is once made.
+# -XX:+UseSerialGC, -XX:CICompilerCount=1: the machine has one processor.
+# -Xmx256m: the most memory WebGoat may use for its data.
+ExecStart=/usr/bin/java -Xmx256m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -XX:CICompilerCount=1 -Dfile.encoding=UTF-8 -jar /opt/webgoat/webgoat.jar
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/var/log/webgoat.log
+StandardError=append:/var/log/webgoat.log
+
+[Install]
+WantedBy=multi-user.target
