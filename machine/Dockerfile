@@ -14,20 +14,29 @@ RUN apt-get update \
  && apt-get download "$(apt-cache depends linux-image-686 | awk '/Depends: linux-image-[0-9]/{print $2; exit}')" \
  && ls -l /debs
 
-# WebGoat, checked against its SHA-256, and one start on this processor.
+# WebGoat, checked against its SHA-256, unpacked, and one start on this processor.
+# The release is one archive of 118 MB that holds 157 libraries and the classes of
+# WebGoat. The page fetches a file of the machine whole when the machine reads it,
+# so the archive is unpacked here: the browser then fetches only the libraries that
+# WebGoat reads, and no file of the site is over the 100 MB that GitHub allows.
+# Spring Boot starts from the unpacked folder as it does from the archive.
 FROM --platform=linux/386 debian:bookworm-slim AS app
 ARG WEBGOAT_VERSION=2023.8
 ARG WEBGOAT_SHA256=43a76e3e478d7db23c2be91005dc744a5b2fad19902ef6fa4c6af7013b9b50d9
 RUN apt-get update \
- && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl procps openjdk-17-jre-headless \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl procps unzip openjdk-17-jre-headless \
  && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /opt/webgoat \
  && curl -fsSL --retry 5 -o /opt/webgoat/webgoat.jar "https://github.com/WebGoat/WebGoat/releases/download/v${WEBGOAT_VERSION}/webgoat-${WEBGOAT_VERSION}.jar" \
  && echo "${WEBGOAT_SHA256}  /opt/webgoat/webgoat.jar" | sha256sum -c - \
+ && unzip -q /opt/webgoat/webgoat.jar -d /opt/webgoat/app \
+ && rm /opt/webgoat/webgoat.jar \
+ && grep -q '^Main-Class: org.springframework.boot.loader.JarLauncher' /opt/webgoat/app/META-INF/MANIFEST.MF \
+ && test -z "$(find /opt/webgoat/app -type f -size +40M)" \
  && echo "${WEBGOAT_VERSION}" > /opt/webgoat/VERSION
 # WebGoat must start and answer on this processor before it goes into the machine.
 RUN useradd --system --create-home --home-dir /var/lib/webgoat webgoat \
- && (su webgoat -s /bin/sh -c 'cd /var/lib/webgoat && WEBGOAT_HOST=0.0.0.0 WEBWOLF_HOST=0.0.0.0 java -Xmx256m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Dfile.encoding=UTF-8 -jar /opt/webgoat/webgoat.jar > /tmp/first.log 2>&1 &') \
+ && (su webgoat -s /bin/sh -c 'cd /var/lib/webgoat && WEBGOAT_HOST=0.0.0.0 WEBWOLF_HOST=0.0.0.0 java -Xmx256m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Dfile.encoding=UTF-8 -cp /opt/webgoat/app org.springframework.boot.loader.JarLauncher > /tmp/first.log 2>&1 &') \
  && ok=0 && for i in $(seq 1 150); do sleep 2; if [ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' http://127.0.0.1:8080/WebGoat/login)" = 200 ]; then ok=1; break; fi; done \
  && { [ "$ok" = 1 ] || { tail -n 30 /tmp/first.log; exit 1; }; } \
  && curl -fs http://127.0.0.1:8080/WebGoat/login | grep -q 'WebGoat' \

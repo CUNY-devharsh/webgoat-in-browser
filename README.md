@@ -7,7 +7,7 @@ Open it here: https://cuny-devharsh.github.io/webgoat-in-browser/
 It is a target for the lab machines of [cyber-labs](https://github.com/CUNY-devharsh/cyber-labs). Open this page and the lab browser, or a Kali or Parrot machine, in the same browser. They reach WebGoat over the private network between the tabs.
 
 - It is WebGoat 2023.8 with WebWolf, on Java 17, on a small 32-bit Debian 12. An emulator runs that machine inside the page. No file of WebGoat is changed.
-- The page starts the machine from a saved moment, so WebGoat is running a few seconds after the download ends. The download is about 90 MB, and the files of the system come when the machine reads them.
+- The page starts the machine from a saved moment, so WebGoat is running a few seconds after the download ends. The download is about 95 MB, and the files of the system come when the machine reads them.
 - Every lab machine in the browser gets a number. Machine N has the address `10.0.0.N`. WebGoat listens on port 8080 of that address, at `/WebGoat`, and WebWolf on port 9090, at `/WebWolf`.
 - Nothing is kept. Each time the page loads, WebGoat is back at its saved moment, with no users.
 
@@ -43,7 +43,7 @@ The lab machines of cyber-labs, parrot-in-browser, metasploitable-in-browser and
 
 `machine/build.sh` does all of it.
 
-1. `machine/Dockerfile` builds the system for 32-bit: Debian 12 with its kernel, Java 17 from Debian, and `webgoat-2023.8.jar` from the WebGoat project on GitHub, checked against its SHA-256. The build starts WebGoat once on the build computer and asks it for its pages, as a check.
+1. `machine/Dockerfile` builds the system for 32-bit: Debian 12 with its kernel, Java 17 from Debian, and `webgoat-2023.8.jar` from the WebGoat project on GitHub, checked against its SHA-256. The build unpacks that archive into its 157 libraries and the classes of WebGoat, and WebGoat starts from the unpacked folder (`java -cp /opt/webgoat/app org.springframework.boot.loader.JarLauncher`, the way Spring Boot starts an unpacked archive). The page fetches a file of the machine whole when the machine reads it, so a visitor's browser now fetches only the libraries WebGoat reads, and no file of the site is over the 100 MB that GitHub allows: as one file the archive was 105 MB after packing. No file of WebGoat is changed by this. The build starts WebGoat once on the build computer and asks it for its pages, as a check.
 2. The files of that system are packed one by one for the emulator. The page fetches a file when the machine reads it.
 3. `machine/build-state.mjs` starts the machine once in the emulator, under Node.js, and waits until WebGoat and WebWolf answer. That takes about 20 minutes: Java loads and runs thousands of classes on an emulated processor. It then asks for the first pages, and saves the state of the machine. The page starts from that saved moment.
 
@@ -54,7 +54,7 @@ How WebGoat is started is in `machine/rootfs/etc/systemd/system/webgoat.service`
 - `-XX:+UseSerialGC -XX:CICompilerCount=1`: the machine has one processor.
 - `-Xmx256m`: the most memory WebGoat may use for its data.
 
-The machine has 768 MB of memory, of which about 360 MB are in use. The saved moment is about 85 MB packed, and the file store about 220 MB, of which a visitor's browser fetches only what the machine reads.
+The machine has 768 MB of memory, of which about 360 MB are in use. The saved moment is about 89 MB packed, and the file store about 220 MB, of which a visitor's browser fetches only what the machine reads.
 
 ## Tests
 
@@ -75,13 +75,15 @@ On December 23, 2026 (UTC), in Chrome 159 on a Linux test computer with two core
 | `tools/test/site.test.mjs` | 21 of 21. The machine ran 2.4 seconds after the page was opened and was on the network after 9 seconds |
 | The sign-in page of WebGoat in the lab browser | There after 4 seconds |
 | The page for a new user | 3 seconds |
-| A refused sign-in | 18 seconds the first time, under a second inside the machine afterwards |
-| A new user signs up (a made-up user, by hand, outside the test): the start page with the menu of lessons | 88 seconds |
+| A refused sign-in | 18 seconds the first time, under a second inside the machine afterwards. 10 seconds on the build with the unpacked archive |
+| A new user signs up (a made-up user, by hand, outside the test): the start page with the menu of lessons | 88 seconds. 66 seconds on the build with the unpacked archive |
 | The first lesson after that, HTTP Basics | 27 seconds |
-| Memory of the tab | 1,040 MB 40 seconds after the start, 1,230 MB a minute later |
-| The one start of WebGoat in the emulator, during the build | WebGoat answered 19 minutes after the build began |
+| Memory of the tab | 1,040 MB 40 seconds after the start, 1,230 MB a minute later. With the unpacked archive 1,100 MB and 1,150 MB: the tab no longer fetches the whole archive |
+| The one start of WebGoat in the emulator, during the build | WebGoat answered 19 minutes after the build began. With the unpacked archive after 13 minutes |
 | Pages asked from inside the machine during the build | Sign-in page 0.9 to 2.6 seconds, style sheets 0.3 to 0.9 seconds, the page for a new user 1.9 to 3.4 seconds, the sign-in page of WebWolf 3.2 to 5.3 seconds |
-| The published site, the workflow on GitHub, and Edge, Firefox and Safari | Not tested yet |
+| The workflow on GitHub, first run | The machine was built in 20 minutes and passed the site test on the runner, and then the publishing step refused the site: the archive of WebGoat was one file of 105 MB. That is why the archive is unpacked now, and why `machine/build.sh` stops early when a file is over 95 MB |
+| `tools/test/site.test.mjs` on a local build with the unpacked archive | 21 of 21. The machine ran 2.3 seconds after the page was opened and was on the network after 8 seconds; the sign-in page was there after 3 seconds |
+| The published site, and Edge, Firefox and Safari | Not tested yet |
 
 ## Files
 

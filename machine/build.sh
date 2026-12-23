@@ -54,6 +54,9 @@ echo "== 3/4 file store"
 rm -rf "$WORK/flat" "$WORK/fs.json"
 python3 "$DIR/tools/pack-rootfs.py" "$WORK/rootfs.tar" "$WORK"
 rm -f "$WORK/rootfs.tar"
+# GitHub accepts no file over 100 MB, and the page fetches a file of the machine whole
+big="$(find "$WORK/flat" -type f -size +95M)"
+[ -z "$big" ] || { echo "a file of the machine is over 95 MB: $big"; exit 1; }
 
 echo "== 4/4 start once, check, and save the state"
 rm -rf "$SITE/image" && mkdir -p "$SITE/image"

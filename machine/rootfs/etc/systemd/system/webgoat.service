@@ -11,7 +11,8 @@ Environment=WEBGOAT_HOST=0.0.0.0 WEBWOLF_HOST=0.0.0.0
 #   code it runs, and the code of the quick compiler stays as it is once made.
 # -XX:+UseSerialGC, -XX:CICompilerCount=1: the machine has one processor.
 # -Xmx256m: the most memory WebGoat may use for its data.
-ExecStart=/usr/bin/java -Xmx256m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -XX:CICompilerCount=1 -Dfile.encoding=UTF-8 -jar /opt/webgoat/webgoat.jar
+# -cp /opt/webgoat/app ... JarLauncher: WebGoat starts from its unpacked archive (see machine/Dockerfile).
+ExecStart=/usr/bin/java -Xmx256m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -XX:CICompilerCount=1 -Dfile.encoding=UTF-8 -cp /opt/webgoat/app org.springframework.boot.loader.JarLauncher
 Restart=on-failure
 RestartSec=5
 StandardOutput=append:/var/log/webgoat.log
