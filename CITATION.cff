@@ -1,0 +1,44 @@
+# How to cite this repository. GitHub reads this file for its Cite this repository button.
+cff-version: 1.2.0
+message: "If you use this work, please cite it with the details in this file."
+type: software
+title: "OWASP WebGoat in a browser tab"
+abstract: >-
+  OWASP WebGoat, the web application that was made insecure on purpose to
+  teach web security, running inside a browser tab on the v86 emulator, on
+  a small 32-bit Debian with Java 17. It joins the private network that the
+  lab machines of cyber-labs share between the tabs of one browser, so the
+  lab browser and a Kali or Parrot tab can reach it. An unofficial copy for
+  teaching.
+authors:
+  - family-names: Trivedi
+    given-names: Devharsh
+    affiliation: "LaGuardia Community College (CUNY)"
+    orcid: "https://orcid.org/0000-0001-6374-7249"
+repository-code: "https://github.com/CUNY-devharsh/webgoat-in-browser"
+url: "https://cuny-devharsh.github.io/webgoat-in-browser/"
+license: GPL-2.0-or-later
+keywords:
+  - cybersecurity education
+  - virtual lab
+  - OWASP WebGoat
+  - web application security practice
+  - WebAssembly
+  - v86
+# Work this project builds on.
+references:
+  - type: software
+    title: "OWASP WebGoat"
+    authors:
+      - family-names: Mayhew
+        given-names: Bruce
+      - family-names: Baars
+        given-names: Nanne
+      - name: "The OWASP WebGoat contributors"
+    url: "https://owasp.org/www-project-webgoat/"
+  - type: software
+    title: "v86: x86 PC emulator and x86-to-wasm JIT, running in the browser"
+    authors:
+      - family-names: Hemmer
+        given-names: Fabian
+    url: "https://github.com/copy/v86"
