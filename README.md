@@ -85,7 +85,8 @@ On December 23, 2026 (UTC), in Chrome 159 on a Linux test computer with two core
 | `tools/test/site.test.mjs` on a local build with the unpacked archive | 21 of 21. The machine ran 2.3 seconds after the page was opened and was on the network after 8 seconds; the sign-in page was there after 3 seconds |
 | The workflow on GitHub, second run, with the unpacked archive | Passed in 14 minutes 11 seconds; the machine was built in 11 minutes 44 seconds, where the first run had needed 19 minutes 53 seconds. The saved moment it made is 94.9 MB, 4.7 MB under the limit that `machine/build-state.mjs` sets |
 | `tools/test/site.test.mjs` against the published site, in Chrome 159 | 21 of 21. The machine ran 5 seconds after the page was opened and was on the network after 12 seconds; the sign-in page was there after 2 seconds, and a refused sign-in was answered after 14 seconds |
-| Edge, Firefox and Safari | Not tested yet |
+| The published site in Edge 159, Firefox and WebKit (the engine of Safari), each from Playwright on Linux | 21 of 21 in each. The machine ran after 2 to 7 seconds and was on the network after 6 to 11 seconds; the sign-in page was there after 2 seconds |
+| Safari on a Mac, and a phone | Not tested yet |
 
 ## Files
 
